@@ -4,6 +4,14 @@
 
 On lui montre un échiquier, elle répond : rien à signaler, échec, ou échec et mat, et contre quelle couleur. Pas de PyTorch ni de TensorFlow : les couches, l'apprentissage et les optimiseurs sont codés à la main en Python, avec numpy pour seul outil de calcul.
 
+<!-- partie -->
+![Fin de la partie Carlsen – Karjakin en 3D, avec les réponses du réseau à chaque coup](docs/images/partie_3d.gif)
+
+La fin de Carlsen – Karjakin, départage du championnat du monde 2016. Les barres montrent les vraies réponses de notre réseau, qui a juste sur les 102 positions. Karjakin a abandonné après 50. Dh6+ ; le mat affiché est l'une des deux suites forcées.
+
+🎬 [Voir la partie entière en vidéo](docs/images/partie_3d.mp4)
+<!-- /partie -->
+
 ## Le résultat
 
 **95,94 % de bonnes réponses sur 71 554 positions que le réseau n'avait jamais vues.**
@@ -21,6 +29,10 @@ Le premier réseau apprenait par cœur : 100 % à l'entraînement, 61 % sur des 
 1. **Montrer le plateau du point de vue du joueur qui doit jouer.** Les deux couleurs deviennent un seul problème.
 2. **Donner beaucoup plus d'exemples.** Près de 3,5 millions de positions, dont une grande partie tirée de vraies parties Lichess.
 3. **Indiquer les cases attaquées par chaque camp.** À données égales, la validation passe de 92,7 % à 95,6 %.
+
+<!-- courbe -->
+![Progression du réseau, de 61,3 % à 96,1 % de bonnes réponses en validation](docs/images/progression.png)
+<!-- /courbe -->
 
 La leçon : mieux choisir ce que le réseau voit a compté plus que l'agrandir. Les essais ratés sont aussi dans le [journal d'expériences](docs/EXPERIMENTS.md).
 
