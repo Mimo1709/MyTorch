@@ -1,0 +1,86 @@
+[003_attacks_512] epoch 1  loss=0.4621  val_loss=0.2727  val_accuracy=0.8833  129s
+[003_attacks_512] epoch 2  loss=0.2378  val_loss=0.1925  val_accuracy=0.9186  254s
+[003_attacks_512] epoch 3  loss=0.1874  val_loss=0.1721  val_accuracy=0.9285  382s
+[003_attacks_512] epoch 4  loss=0.1649  val_loss=0.1488  val_accuracy=0.9368  522s
+[003_attacks_512] epoch 5  loss=0.1511  val_loss=0.1367  val_accuracy=0.9431  651s
+[003_attacks_512] epoch 6  loss=0.1412  val_loss=0.1293  val_accuracy=0.9467  766s
+[003_attacks_512] epoch 7  loss=0.1356  val_loss=0.1259  val_accuracy=0.9486  892s
+[003_attacks_512] epoch 8  loss=0.1306  val_loss=0.1197  val_accuracy=0.9509  1019s
+[003_attacks_512] epoch 9  loss=0.1277  val_loss=0.1181  val_accuracy=0.9516  1126s
+[003_attacks_512] epoch 10  loss=0.1247  val_loss=0.1144  val_accuracy=0.9535  1264s
+[003_attacks_512] epoch 11  loss=0.1235  val_loss=0.1131  val_accuracy=0.9531  1483s
+[003_attacks_512] epoch 12  loss=0.1206  val_loss=0.1200  val_accuracy=0.9497  1699s
+[003_attacks_512] epoch 13  loss=0.1198  val_loss=0.1106  val_accuracy=0.9546  1948s
+[003_attacks_512] epoch 14  loss=0.1185  val_loss=0.1084  val_accuracy=0.9560  2135s
+[003_attacks_512] epoch 15  loss=0.1165  val_loss=0.1096  val_accuracy=0.9553  2309s
+[003_attacks_512] epoch 16  loss=0.1164  val_loss=0.1095  val_accuracy=0.9551  2478s
+[003_attacks_512] epoch 17  loss=0.1152  val_loss=0.1154  val_accuracy=0.9527  2650s
+[003_attacks_512] epoch 18  loss=0.1149  val_loss=0.1097  val_accuracy=0.9551  2817s
+[003_attacks_512] epoch 19  loss=0.1138  val_loss=0.1098  val_accuracy=0.9550  2976s
+{
+  "name": "003_attacks_512",
+  "accuracy": 0.9559633283953378,
+  "macro_f1": 0.9488553801969504,
+  "per_class": {
+    "Nothing": {
+      "precision": 0.9973769168684423,
+      "recall": 0.9967065465788413,
+      "f1": 0.9970416190412157,
+      "support": 29756
+    },
+    "Check": {
+      "precision": 0.9480970288028431,
+      "recall": 0.9246362793696853,
+      "f1": 0.9362197012976414,
+      "support": 24813
+    },
+    "Checkmate": {
+      "precision": 0.896872694250525,
+      "recall": 0.9303503090962614,
+      "f1": 0.9133048202519939,
+      "support": 16985
+    }
+  },
+  "confusion": [
+    [
+      29658,
+      83,
+      15
+    ],
+    [
+      68,
+      22943,
+      1802
+    ],
+    [
+      10,
+      1173,
+      15802
+    ]
+  ],
+  "by_side": {
+    "w": {
+      "accuracy": 0.9578300551221423,
+      "support": 33199
+    },
+    "b": {
+      "accuracy": 0.9543475426932603,
+      "support": 38355
+    }
+  },
+  "by_pieces": {
+    "10 pieces or less": {
+      "accuracy": 0.9714796526477099,
+      "support": 23492
+    },
+    "11 to 20 pieces": {
+      "accuracy": 0.9435638660144883,
+      "support": 32302
+    },
+    "more than 20": {
+      "accuracy": 0.958248730964467,
+      "support": 15760
+    }
+  },
+  "seconds": 2976.4
+}

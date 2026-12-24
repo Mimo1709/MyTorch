@@ -1,0 +1,6 @@
+# Fins de ligne Unix partout : un script avec des fins de ligne Windows
+# ne se lance pas sur Linux (le dump / la moulinette).
+* text=auto eol=lf
+
+*.nn binary
+*.png binary

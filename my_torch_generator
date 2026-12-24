@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""my_torch_generator : crée des réseaux vierges à partir de fichiers de configuration."""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from my_torch.generator import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())
