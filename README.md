@@ -1,99 +1,95 @@
 # ♟️ MyTorch
 
-**Une bibliothèque de réseaux de neurones écrite de zéro, qui apprend à lire une partie d'échecs.**
+🇬🇧 English · [🇫🇷 Version française](README.fr.md)
 
-On lui montre un échiquier, elle répond : rien à signaler, échec, ou échec et mat, et contre quelle couleur. Résultat : **95,94 % de bonnes réponses sur 71 554 positions qu'elle n'avait jamais vues.**
+**A neural network library written from scratch, which learns to read a chess game.**
 
-`Python` `numpy` `Réseaux de neurones` `Rétropropagation` `Calcul parallèle`
+Show it a chessboard and it answers: nothing, check, or checkmate, and by which colour. The result: **95.94% correct answers on 71,554 positions it had never seen.**
 
-<!-- partie -->
-![Fin de la partie Carlsen – Karjakin en 3D, avec les réponses du réseau à chaque coup](docs/images/partie_3d.gif)
+`Python` `numpy` `Neural networks` `Backpropagation` `Parallel computing`
 
-La fin de Carlsen – Karjakin, départage du championnat du monde 2016. Les barres montrent les vraies réponses de notre réseau, qui a juste sur les 102 positions. Karjakin a abandonné après 50. Dh6+ ; le mat affiché est l'une des deux suites forcées.
+![The end of Carlsen – Karjakin in 3D, with the network's answers after each move](docs/images/game_3d_en.gif)
 
-🎬 [La partie entière en vidéo](docs/images/partie_3d.mp4)
-<!-- /partie -->
+The end of Carlsen – Karjakin, tie-break of the 2016 World Championship. The bars show our network's real answers, correct on all 102 positions. Karjakin resigned after 50. Qh6+; the checkmate shown is one of the two forced lines.
 
-**Sommaire :** [Le projet](#le-projet) · [Technologies](#technologies) · [Comment ça marche](#comment-ça-marche) · [Résultats](#résultats) · [Ce qu'on a appris](#ce-quon-a-appris) · [Utiliser le projet](#utiliser-le-projet)
+**Contents:** [The project](#the-project) · [Technologies](#technologies) · [How it works](#how-it-works) · [Results](#results) · [What we learned](#what-we-learned) · [Usage](#usage)
 
-## Le projet
+## The project
 
-PyTorch et TensorFlow permettent de créer un réseau de neurones en quelques lignes, sans voir ce qui se passe dedans. Ici, le but est l'inverse : **reconstruire cette mécanique soi-même**, puis prouver qu'elle marche sur un vrai problème.
+PyTorch and TensorFlow let you create a neural network in a few lines, without seeing what happens inside. Here the goal is the opposite: **rebuild that machinery ourselves**, then prove it works on a real problem.
 
-Le projet a donc deux parties :
+So the project has two parts:
 
-1. **Une bibliothèque générique**, `my_torch/`, qui crée, entraîne, sauvegarde et recharge des réseaux de neurones. Elle ne sait rien des échecs.
-2. **Un analyseur d'échecs**, `analyzer/`, qui s'en sert pour dire si un roi est en échec ou mat.
+1. **A generic library**, `my_torch/`, which creates, trains, saves and reloads neural networks. It knows nothing about chess.
+2. **A chess analyser**, `analyzer/`, which uses it to tell whether a king is in check or checkmated.
 
-La règle du jeu : aucune bibliothèque de réseaux de neurones. Seul numpy est autorisé, pour multiplier des matrices.
+The rule of the game: no neural network library. Only numpy is allowed, to multiply matrices.
 
-Pourquoi c'est difficile ? Un ordinateur peut calculer un mat avec les règles. Notre réseau, lui, ne calcule aucun coup : il doit reconnaître la situation d'un regard, à partir d'exemples.
+Why is it hard? A computer can work out a checkmate from the rules. Our network calculates no moves at all: it has to recognise the situation at a glance, from examples.
 
-Le projet a été réalisé en binôme, pendant mes études à EPITECH, entre octobre et novembre 2026.
+The project was built by a team of two during my studies at EPITECH, in October and November 2026. My teammate preferred not to be named.
 
 ## Technologies
 
-| Outil | À quoi il sert |
+| Tool | What it is for |
 |---|---|
-| **Python 3** | Tout le projet, environ 4 000 lignes |
-| **numpy** | Les calculs sur les matrices, et rien d'autre |
-| **matplotlib** | Les graphiques du journal d'expériences |
-| **multiprocessing** | Préparer des millions de positions sur 16 cœurs |
-| **unittest** | 71 tests : calcul des gradients, règles d'échecs, sauvegarde, etc. |
-| **Parties Lichess** | Des positions tirées de vraies parties, dans le domaine public |
+| **Python 3** | The whole project, about 4,000 lines |
+| **numpy** | Matrix calculations, and nothing else |
+| **matplotlib** | The charts in the experiment log |
+| **multiprocessing** | Preparing millions of positions on 16 cores |
+| **unittest** | 71 tests: gradients, chess rules, saving, and more |
+| **Lichess games** | Positions from real games, in the public domain |
 
-**Écrit à la main :** les couches de neurones, la rétropropagation, les optimiseurs Adam et SGD, les fonctions d'activation et de coût, l'initialisation des poids, le dropout, la régularisation L2, l'arrêt anticipé, le format de sauvegarde, et les règles complètes des échecs pour étiqueter nos propres données.
+**Written by hand:** the neuron layers, backpropagation, the Adam and SGD optimisers, the activation and loss functions, weight initialisation, dropout, L2 regularisation, early stopping, the save format, and the complete rules of chess to label our own data.
 
-## Comment ça marche
+## How it works
 
 ```
-Échiquier (FEN) ─► 909 nombres ─► 512 neurones ─► 256 neurones ─► 3 réponses
-                                                                  rien · échec · mat
+Chessboard (FEN) ─► 909 numbers ─► 512 neurons ─► 256 neurons ─► 3 answers
+                                                                 nothing · check · mate
 ```
 
-**1. Traduire l'échiquier en nombres.** Un réseau ne comprend que des nombres. Chaque position devient une liste de 909 valeurs, 0 ou 1 : où est chaque pièce, qui doit jouer, et quelles cases sont attaquées par chaque camp.
+**1. Turn the board into numbers.** A network only understands numbers. Each position becomes a list of 909 values, 0 or 1: where each piece is, whose turn it is, and which squares each side attacks.
 
-**2. Faire passer ces nombres dans le réseau.** Chaque couche combine les valeurs de la précédente avec ses poids. Le réseau final en a 598 019. La dernière couche donne une probabilité à chacune des trois réponses.
+**2. Pass those numbers through the network.** Each layer combines the values from the previous one with its weights. The final network has 598,019 of them. The last layer gives a probability to each of the three answers.
 
-**3. Apprendre de ses erreurs.** À l'entraînement, on compare la réponse du réseau à la bonne. La rétropropagation remonte les couches pour trouver quels poids ont causé l'erreur, et l'optimiseur Adam les corrige un peu. On recommence sur 3,5 millions de positions, plusieurs fois.
+**3. Learn from mistakes.** During training, the network's answer is compared with the right one. Backpropagation goes back through the layers to find which weights caused the error, and the Adam optimiser nudges them. This is repeated over 3.5 million positions, several times.
 
-**4. Éviter le par cœur.** Le dropout éteint des neurones au hasard, la régularisation L2 garde les poids petits, et l'arrêt anticipé stoppe tout dès que le réseau ne progresse plus sur des positions nouvelles.
+**4. Avoid memorising.** Dropout switches off random neurons, L2 regularisation keeps the weights small, and early stopping ends the training as soon as the network stops improving on new positions.
 
-La couleur n'a pas besoin d'être apprise : seul le joueur qui doit jouer peut être en échec.
+The colour does not need to be learned: only the player to move can be in check.
 
-## Résultats
+## Results
 
-| Situation | Précision | Rappel | Score F1 |
+| Situation | Precision | Recall | F1 score |
 |---|---|---|---|
-| Rien à signaler | 0,998 | 0,997 | 0,998 |
-| Échec | 0,972 | 0,911 | 0,940 |
-| Échec et mat | 0,882 | 0,964 | 0,921 |
+| Nothing | 0.998 | 0.997 | 0.998 |
+| Check | 0.972 | 0.911 | 0.940 |
+| Checkmate | 0.882 | 0.964 | 0.921 |
 
-Les positions de test ont été mises de côté dès le début et n'ont servi qu'une fois, à la toute fin. Le programme analyse 100 000 positions en 7 secondes environ.
+The test positions were set aside from the start and used only once, at the very end. The program analyses 100,000 positions in about 7 seconds.
 
-Le premier réseau n'atteignait que 61 %. Il a fallu 26 essais documentés pour en arriver là :
+The first network only reached 61%. It took 26 documented experiments to get here:
 
-<!-- courbe -->
-![Progression du réseau, de 61,3 % à 96,1 % de bonnes réponses en validation](docs/images/progression.png)
-<!-- /courbe -->
+![Network progress, from 61.3% to 96.1% correct answers on validation](docs/images/progression_en.png)
 
-## Ce qu'on a appris
+## What we learned
 
-**Ce que le réseau voit compte plus que sa taille.** Lui montrer l'échiquier du point de vue du joueur qui doit jouer a fait gagner 5 points. Lui indiquer les cases attaquées, presque 3 de plus.
+**What the network sees matters more than its size.** Showing it the board from the point of view of the player to move gained 5 points. Showing it the attacked squares gained almost 3 more.
 
-**Ajouter des données ne règle pas tout.** À un moment, un million de positions supplémentaires n'a rien changé. Il fallait d'abord donner la bonne information au réseau. Ensuite, les données sont redevenues utiles.
+**More data does not fix everything.** At one point, a million extra positions changed nothing. The network needed the right information first. After that, data became useful again.
 
-**Un réseau peut faire semblant d'apprendre.** Le premier avait 100 % à l'entraînement et 61 % sur des positions nouvelles : il récitait. Nous avons appris à repérer ce piège et à le corriger.
+**A network can pretend to learn.** The first one scored 100% in training and 61% on new positions: it was reciting. We learned to spot that trap and fix it.
 
-**Plus de cœurs ne veut pas dire plus vite.** Avec 16 threads, l'entraînement était 4 fois plus lent qu'avec 4 : nos matrices sont trop petites pour être autant découpées.
+**More cores does not mean faster.** With 16 threads, training was 4 times slower than with 4: our matrices are too small to be split that much.
 
-**Mesurer avant de décider.** Un seul réglage changé par essai, des résultats notés, y compris les échecs. Tout est dans le [journal d'expériences](docs/EXPERIMENTS.md).
+**Measure before deciding.** One setting changed per experiment, every result written down, failures included. It is all in the [experiment log](docs/EXPERIMENTS.md) (in French).
 
-## Utiliser le projet
+## Usage
 
-### Installer
+### Install
 
-Il faut Python 3. Un réseau déjà entraîné est fourni.
+You need Python 3. A trained network is included.
 
 ```sh
 git clone https://github.com/Mimo1709/MyTorch.git
@@ -102,36 +98,36 @@ pip install -r requirements.txt
 make
 ```
 
-### Analyser des positions
+### Analyse positions
 
-Chaque ligne du fichier décrit un échiquier en notation FEN, le format standard des échecs. La plupart des sites d'échecs savent l'exporter.
+Each line of the file describes a board in FEN notation, the standard chess format. Most chess websites can export it.
 
 ```sh
 echo "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3" > positions.txt
 ./my_torch_analyzer --predict my_torch_network_final.nn positions.txt
 ```
 
-Le programme écrit une réponse par ligne : `Nothing`, `Check White`, `Check Black`, `Checkmate White` ou `Checkmate Black`. La couleur est celle du camp qui donne l'échec ou le mat.
+The program prints one answer per line: `Nothing`, `Check White`, `Check Black`, `Checkmate White` or `Checkmate Black`. The colour is the side giving check or checkmate.
 
-### Créer et entraîner son propre réseau
+### Create and train your own network
 
 ```sh
-# Crée un réseau vierge à partir d'une configuration
+# Creates a blank network from a configuration
 ./my_torch_generator configs/025_attacks_combined_512.conf 1
 
-# L'entraîne sur un fichier de positions, chacune suivie de la bonne réponse
-./my_torch_analyzer --train --save mon_reseau.nn 025_attacks_combined_512_1.nn positions_etiquetees.txt
+# Trains it on a file of positions, each followed by the right answer
+./my_torch_analyzer --train --save my_network.nn 025_attacks_combined_512_1.nn labelled_positions.txt
 ```
 
-### Utiliser la bibliothèque pour autre chose
+### Use the library for something else
 
-`my_torch` marche sur d'autres problèmes. Ici, il apprend le « ou exclusif » :
+`my_torch` works on other problems. Here it learns XOR:
 
 ```python
 import numpy as np
 from my_torch.network import Network
 
-reseau = Network.from_config({
+network = Network.from_config({
     "seed": 42,
     "network": {"input_size": 2, "init": "he",
                 "layers": [{"size": 8, "activation": "tanh"},
@@ -142,29 +138,29 @@ reseau = Network.from_config({
 
 X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
 y = np.array([0, 1, 1, 0])
-reseau.train(X, y)
-print(reseau.predict(X))   # [0 1 1 0]
+network.train(X, y)
+print(network.predict(X))   # [0 1 1 0]
 ```
 
-### Lancer les tests
+### Run the tests
 
 ```sh
 make tests_run
 ```
 
-## S'y retrouver dans le code
+## Finding your way around the code
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| `my_torch/` | La bibliothèque : couches, activations, optimiseurs, entraînement, sauvegarde |
-| `analyzer/` | La partie échecs : lecture des positions, cases attaquées, réponses |
-| `scripts/` | Préparation des données, entraînement, mesures, graphiques |
-| `configs/` | Une configuration par essai |
-| `tests/` | Les tests |
-| `docs/` | La documentation détaillée |
+| `my_torch/` | The library: layers, activations, optimisers, training, saving |
+| `analyzer/` | The chess part: reading positions, attacked squares, answers |
+| `scripts/` | Data preparation, training, measurements, charts |
+| `configs/` | One configuration per experiment |
+| `tests/` | The tests |
+| `docs/` | The detailed documentation |
 
-Pour aller plus loin : [architecture](docs/ARCHITECTURE.md) · [décisions](docs/DECISIONS.md) · [hyperparamètres](docs/HYPERPARAMETERS.md) · [référence technique complète](docs/TECHNIQUE.md)
+Going further (in French): [architecture](docs/ARCHITECTURE.md) · [decisions](docs/DECISIONS.md) · [hyperparameters](docs/HYPERPARAMETERS.md) · [full technical reference](docs/TECHNIQUE.md)
 
-## Limites
+## Limits
 
-Le réseau estime, il ne calcule pas les coups légaux. Son erreur la plus fréquente est de prendre un échec pour un mat, par exemple quand une pièce peut encore s'interposer.
+The network estimates, it does not calculate legal moves. Its most common mistake is to take a check for a checkmate, for example when a piece can still block.
